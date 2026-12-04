@@ -1,90 +1,94 @@
 # WanderWise
 
-A travel discovery application built with **C# and ASP.NET Core Web API**. WanderWise is a backend-focused portfolio project for practising REST API development, layered architecture, dependency injection, and maintainable application design.
+A travel discovery application built with **C#, ASP.NET Core Web API and .NET**. WanderWise is a learning and portfolio project focused on building RESTful APIs, applying clean architecture principles, and exploring modern backend development practices.
 
-The project is being developed incrementally, starting with an API for managing places and travel destinations.
+## Project Overview
+
+WanderWise aims to help users discover and explore interesting places to visit.
+
+The project is being developed incrementally, starting with a backend API for managing travel destinations.
 
 ## Current Features
 
 - Retrieve all places.
-- Retrieve a place by ID.
-- Create a place.
-- Delete a place.
-- Validate create requests using Data Annotations and automatic model validation.
-- Return appropriate HTTP status codes, including `201 Created`, `204 No Content`, `400 Bad Request`, and `404 Not Found`.
-- Use dependency injection and interfaces to reduce coupling between application layers.
+- Retrieve a place by its ID.
+- Create a new place.
+- Delete an existing place.
+- Input validation using Data Annotations.
+- Dependency Injection for service and repository layers.
+- Separation of concerns using interfaces and implementations.
+- Appropriate HTTP status codes and RESTful API responses.
 
 ## Tech Stack
 
 - **Language:** C#
 - **Framework:** ASP.NET Core Web API
-- **API documentation and testing:** Swagger / OpenAPI
-- **Architecture:** Controller–Service–Repository pattern
-- **Dependency injection:** Built-in ASP.NET Core DI container
-- **Data storage:** In-memory repository
+- **API Documentation:** Swagger / OpenAPI
+- **Architecture:** Controller-Service-Repository pattern
+- **Dependency Management:** Built-in ASP.NET Core Dependency Injection
+- **Data Storage:** In-memory repository
 
 ## Architecture
 
-WanderWise uses a layered architecture to separate HTTP handling, application logic, and data access.
+The application follows a layered architecture to promote maintainability, testability and loose coupling.
 
 ```text
-             HTTP Request
-                  |
-                  v
-        +---------------------+
-        |  PlacesController  |
-        +---------------------+
-                  |
-                  | depends on
-                  v
-        +---------------------+
-        |    IPlaceService    |  <- contract
-        +---------------------+
-                  ^
-                  | implemented by
-        +---------------------+
-        |    PlacesService    |
-        +---------------------+
-                  |
-                  | depends on
-                  v
-        +---------------------+
-        |  IPlaceRepository   |  <- contract
-        +---------------------+
-                  ^
-                  | implemented by
-        +--------------------------+
-        | InMemoryPlaceRepository  |
-        +--------------------------+
-                  |
-                  v
-            In-memory data
+             HTTP Requests
+                   |
+                   v
+          +------------------+
+          | PlacesController |
+          +------------------+
+                   |
+                   v
+          +------------------+
+          |  IPlaceService   |
+          +------------------+
+                   |
+                   v
+          +------------------+
+          |  PlacesService   |
+          +------------------+
+                   |
+                   v
+          +------------------+
+          | IPlaceRepository |
+          +------------------+
+                   |
+                   v
+          +------------------------+
+          | InMemoryPlaceRepository|
+          +------------------------+
+                   |
+                   v
+             In-Memory Data
 ```
 
 ### Layer Responsibilities
 
 **Controllers**
-- Handle incoming HTTP requests and route them to the appropriate operations.
-- Call the service layer rather than accessing the repository directly.
-- Return HTTP responses and status codes.
+- Handle incoming HTTP requests.
+- Delegate business operations to services.
+- Return appropriate HTTP responses.
 
 **Services**
-- Coordinate application and business operations.
-- Depend on repository interfaces rather than concrete repository classes.
+- Handle business logic.
+- Coordinate operations between controllers and repositories.
+- Depend on repository interfaces rather than concrete implementations.
 
 **Repositories**
-- Encapsulate data access operations.
-- Currently store places in memory.
-- Can be replaced with a database-backed implementation while keeping the service dependent on the repository contract.
+- Handle data access operations.
+- Currently use in-memory storage.
+- Can be replaced with a database-backed implementation without requiring changes to the service layer.
 
 **DTOs**
 - Define the data accepted by API endpoints.
-- Keep request contracts separate from the internal `Place` model.
+- Separate external API contracts from internal domain models.
 - Apply request validation using Data Annotations.
 
 **Interfaces**
-- Define contracts for the service and repository layers.
-- Allow implementations to be changed with minimal impact on their consumers.
+- Define contracts for services and repositories.
+- Support loose coupling and dependency inversion.
 
 ## Project Structure
 
@@ -111,56 +115,54 @@ WanderWise/
 
 ### Prerequisites
 
-- .NET SDK compatible with the target framework specified in the project file.
+- .NET SDK compatible with the project's target framework.
 - Visual Studio or Visual Studio Code.
 - Git.
 
-### Run locally
+### Installation
 
 1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/annrp/WanderWise.git
-   ```
+```bash
+git clone https://github.com/annrp/WanderWise.git
+```
 
 2. Navigate to the API project directory (the directory containing the `.csproj` file):
 
-   ```bash
-   cd WanderWise/WanderWise
-   ```
+```bash
+cd WanderWise/WanderWise
+```
 
 3. Restore dependencies:
 
-   ```bash
-   dotnet restore
-   ```
+```bash
+dotnet restore
+```
 
 4. Run the application:
 
-   ```bash
-   dotnet run
-   ```
+```bash
+dotnet run
+```
 
-5. Open the Swagger URL shown in the application output, if Swagger is enabled in the current environment.
+5. Open the Swagger URL displayed in the application console to explore and test the API.
 
-## API Reference
+## API Endpoints
 
 Base route: `/api/Places`
 
-| HTTP method | Endpoint | Description |
+| HTTP Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/Places` | Retrieve all places |
 | GET | `/api/Places/{id}` | Retrieve a place by ID |
-| POST | `/api/Places` | Create a place |
+| POST | `/api/Places` | Create a new place |
 | DELETE | `/api/Places/{id}` | Delete a place |
 
-### Create a place
+### Example: Create a Place
 
-**Request**
+**POST** `/api/Places`
 
-`POST /api/Places`
-
-Content-Type: `application/json`
+Request body:
 
 ```json
 {
@@ -171,48 +173,51 @@ Content-Type: `application/json`
 }
 ```
 
-The create request uses a DTO rather than accepting the internal `Place` model directly. The server/repository assigns the new place's ID.
+Successful response: `201 Created`
 
-**Successful response:** `201 Created`
+The response includes the newly created place and its generated ID.
 
-The response includes the created place. The `Location` header points to the endpoint for retrieving that place by ID.
+### HTTP Response Codes
 
-### HTTP response codes
-
-| Status code | Meaning |
+| Status Code | Description |
 |---|---|
-| 200 OK | The request completed successfully. |
-| 201 Created | The place was created successfully. |
-| 204 No Content | The place was deleted successfully. |
-| 400 Bad Request | The request failed validation. |
-| 404 Not Found | The requested place does not exist. |
+| 200 OK | Request completed successfully |
+| 201 Created | Resource successfully created |
+| 204 No Content | Resource successfully deleted |
+| 400 Bad Request | Request validation failed |
+| 404 Not Found | Requested resource does not exist |
 
 ## Key Concepts Practised
 
-- Object-oriented programming in C#.
-- Interfaces, abstraction, and dependency inversion.
-- Constructor injection and ASP.NET Core dependency injection.
-- Separation of concerns using controller, service, and repository layers.
-- REST API routing, model binding, and HTTP status codes.
-- DTOs and Data Annotations validation.
+- Object-Oriented Programming in C#.
+- Interfaces and abstraction.
+- Dependency Injection and constructor injection.
+- SOLID principles, particularly Dependency Inversion.
+- Repository and Service patterns.
+- REST API design.
+- DTOs and request validation.
+- HTTP methods and status codes.
+- ASP.NET Core routing and model binding.
 
 ## Roadmap
 
-Planned improvements:
+Planned improvements include:
 
-- [ ] Add update functionality with PUT and explore partial updates with PATCH.
-- [ ] Introduce asynchronous programming with `async` / `await`.
-- [ ] Add unit tests using xUnit and Moq.
-- [ ] Replace in-memory storage with a relational database using Entity Framework Core.
-- [ ] Add structured logging and centralized exception handling.
+- [ ] Implement PUT and PATCH endpoints.
+- [ ] Introduce asynchronous programming with async/await.
+- [ ] Add unit testing using xUnit and Moq.
+- [ ] Integrate a relational database using Entity Framework Core.
+- [ ] Implement structured logging and exception handling.
 - [ ] Add authentication and authorization.
-- [ ] Containerize the application with Docker and introduce CI/CD.
-- [ ] Explore deployment to AWS.
+- [ ] Introduce Docker and CI/CD pipelines.
+- [ ] Explore AWS deployment and cloud services.
 
 ## Project Status
 
-**In development.**
+**Currently in development.**
 
-WanderWise is an ongoing portfolio project. Features and documentation will evolve as the API grows.
+WanderWise is an ongoing project to strengthen backend engineering skills through practical implementation, testing and continuous improvement.
 
-> **Current limitation:** The repository uses in-memory storage. Place data is not persisted when the application stops or restarts.
+---
+
+*Note: The current repository uses in-memory storage. Data is not persisted when the application stops.*
