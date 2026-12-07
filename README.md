@@ -198,6 +198,7 @@ The response includes the newly created place and its generated ID.
 - DTOs and request validation.
 - HTTP methods and status codes.
 - ASP.NET Core routing and model binding.
+- Added unit tests using xUnit and Moq
 
 ## Roadmap
 
@@ -205,7 +206,6 @@ Planned improvements include:
 
 - [ ] Implement PUT and PATCH endpoints.
 - [ ] Introduce asynchronous programming with async/await.
-- [ ] Add unit testing using xUnit and Moq.
 - [ ] Integrate a relational database using Entity Framework Core.
 - [ ] Implement structured logging and exception handling.
 - [ ] Add authentication and authorization.
