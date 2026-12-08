@@ -35,7 +35,7 @@ namespace WanderWise.Repositories
 
         };
 
-        public void AddPlace(Place place)
+        public Task<Place> AddPlaceAsync(Place place)
         {
             var id = _places.Count == 0? 1 : _places.Max(p => p.Id) + 1;
             var newPlace = new Place
@@ -47,32 +47,30 @@ namespace WanderWise.Repositories
                 City = place.City
             };
             _places.Add(newPlace);
+            return Task.FromResult(newPlace);
         }
 
-        public bool DeletePlace(int id)
+        public Task<bool> DeletePlaceAsync(int id)
         {
             var place = _places.FirstOrDefault(p => p.Id == id);
             if (place == null)
             {
-                return false;
+                return Task.FromResult(false);
             }
             _places.Remove(place);
-            return true;
+            return Task.FromResult(true);
         }
 
-        public List<Place> GetAllPlaces()
+        public Task<List<Place>> GetAllPlacesAsync()
         {
-           return _places.ToList();
+            return Task.FromResult(_places.ToList());
         }
 
-        public Place? GetPlaceById(int id)
+        public Task<Place?> GetPlaceByIdAsync(int id)
         {
             var place = _places.FirstOrDefault(p => p.Id == id);
-            if (place == null)
-            {
-                return null;
-            }
-            return place;
+
+            return Task.FromResult(place);
         }
     }
 }

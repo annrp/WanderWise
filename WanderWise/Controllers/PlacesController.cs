@@ -17,17 +17,17 @@ namespace WanderWise.Controllers
         }
 
         [HttpGet]
-        public ActionResult<IEnumerable<Place>> GetAllPlaces()
+        public async Task<ActionResult<IEnumerable<Place>>> GetAllPlaces()
         {
-            var places = _placeService.GetAllPlaces();
+            var places = await _placeService.GetAllPlacesAsync();
             return Ok(places);
         }
 
         [HttpGet("{id}")]
-        public ActionResult<Place> GetPlaceById(int id)
+        public async Task<ActionResult<Place>> GetPlaceById(int id)
         {
-            var place = _placeService.GetPlaceById(id);
-            if(place == null)
+            var place = await _placeService.GetPlaceByIdAsync(id);
+            if (place == null)
             {
                 return NotFound();
             }
@@ -35,9 +35,9 @@ namespace WanderWise.Controllers
         }
 
         [HttpPost]
-        public ActionResult<Place> CreatePlace([FromBody] CreatePlaceRequest request)
+        public async Task<ActionResult<Place>> CreatePlace([FromBody] CreatePlaceRequest request)
         {
-            var createdPlace = _placeService.AddPlace(new Place
+            var createdPlace = await _placeService.AddPlaceAsync(new Place
             {
                 Name = request.Name,
                 Description = request.Description,
@@ -53,9 +53,9 @@ namespace WanderWise.Controllers
         // which returns it to the client with a 201 Created status code and the location of the new resource in the response headers.
 
         [HttpDelete("{id}")]
-        public ActionResult DeletePlace(int id)
+        public async Task<ActionResult> DeletePlace(int id)
         {
-            var deleted = _placeService.DeletePlace(id);
+            var deleted = await _placeService.DeletePlaceAsync(id);
             if (!deleted)
             {
                 return NotFound();

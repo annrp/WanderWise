@@ -4,9 +4,9 @@ namespace WanderWise.Interfaces
 {
     public interface IPlaceRepository
     {
-        List<Place> GetAllPlaces();
-        Place? GetPlaceById(int id);
-        void AddPlace(Place place);
-        bool DeletePlace(int id);
+        Task<List<Place>> GetAllPlacesAsync();
+        Task<Place?> GetPlaceByIdAsync(int id);
+        Task<Place> AddPlaceAsync(Place place);
+        Task<bool> DeletePlaceAsync(int id);
     }
 }

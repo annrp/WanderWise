@@ -13,24 +13,23 @@ namespace WanderWise.Services
             _placeRepo = placeRepo;
         }
 
-        public List<Place> GetAllPlaces()
+        public Task<List<Place>> GetAllPlacesAsync()
         {
-            return _placeRepo.GetAllPlaces();
+            return  _placeRepo.GetAllPlacesAsync();
         }
 
-        public Place? GetPlaceById(int id)
+        public Task<Place?> GetPlaceByIdAsync(int id)
         {
-            return _placeRepo.GetPlaceById(id);
+            return _placeRepo.GetPlaceByIdAsync(id);
         }
 
-        public Place AddPlace(Place place)
+        public Task<Place> AddPlaceAsync(Place place)
         {
-            _placeRepo.AddPlace(place);
-            return place;
+            return _placeRepo.AddPlaceAsync(place);
         }
-        public bool DeletePlace(int id)
+        public Task<bool> DeletePlaceAsync(int id)
         {
-            return _placeRepo.DeletePlace(id);
+            return _placeRepo.DeletePlaceAsync(id);
         }
     }
 }

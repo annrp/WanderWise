@@ -17,7 +17,7 @@ namespace WanderWise.Tests.Services
         }
 
         [Fact]
-        public void GetAllPlaces_ReturnsListOfPlaces()
+        public async Task GetAllPlaces_ReturnsListOfPlaces()
         {
             // Arrange
             var places = new List<Place>
@@ -26,82 +26,83 @@ namespace WanderWise.Tests.Services
                 new Place { Id = 2, Name = "Place 2", Description = "Description 2", Category = "Category 2", City = "City 2" }
             };
 
-            _mockRepository.Setup(mockRepo => mockRepo.GetAllPlaces()).Returns(places);
+            _mockRepository.Setup(mockRepo => mockRepo.GetAllPlacesAsync()).ReturnsAsync(places);
 
             //Act
-            var result = _placesService.GetAllPlaces();
+            var result = await _placesService.GetAllPlacesAsync();
 
             //Assert
-            _mockRepository.Verify(mockRepo => mockRepo.GetAllPlaces(), Times.Once);
+            _mockRepository.Verify(mockRepo => mockRepo.GetAllPlacesAsync(), Times.Once);
             Assert.Equal(2, result.Count);
             Assert.Equal("Place 1", result[0].Name);
             Assert.Equal("Place 2", result[1].Name);
         }
 
         [Fact]
-        public void GetPlaceById_ReturnsPlace_IfExists()
+        public async Task GetPlaceById_ReturnsPlace_IfExists()
         {
             //Arrange
             var place = new Place { Id = 1, Name = "Place 1", Description = "Description 1", Category = "Category 1", City = "City 1" };
-            _mockRepository.Setup(repo => repo.GetPlaceById(1)).Returns(place);
+            _mockRepository.Setup(repo => repo.GetPlaceByIdAsync(1)).ReturnsAsync(place);
 
             //Act
-            var result = _placesService.GetPlaceById(1);
+            var result = await _placesService.GetPlaceByIdAsync(1);
 
             //Assert
-            _mockRepository.Verify(repo => repo.GetPlaceById(1), Times.Once);
+            _mockRepository.Verify(repo => repo.GetPlaceByIdAsync(1), Times.Once);
             Assert.NotNull(result);
             Assert.Equal("Place 1", result.Name);
         }
 
         [Fact]
-        public void GetPlaceById_ReturnsNull_IfPlaceNotExists()
+        public async Task GetPlaceById_ReturnsNull_IfPlaceNotExists()
         {
             //Arrange
-            _mockRepository.Setup(repo => repo.GetPlaceById(9)).Returns((Place?)null);
+            _mockRepository.Setup(repo => repo.GetPlaceByIdAsync(9)).ReturnsAsync((Place?)null);
             //Act
-            var result = _placesService.GetPlaceById(9);
+            var result = await _placesService.GetPlaceByIdAsync(9);
             //Assert
-            _mockRepository.Verify(repo => repo.GetPlaceById(9), Times.Once);
+            _mockRepository.Verify(repo => repo.GetPlaceByIdAsync(9), Times.Once);
             Assert.Null(result);
         }
 
         [Fact]
-        public void AddPlace_AddsNewPlace()
+        public async Task AddPlace_AddsNewPlace()
         {
             //Arrange
             var newPlace = new Place { Id = 3, Name = "Paris", Description = "Description 3", Category = "Category 3", City = "City 3" };
+            _mockRepository.Setup(repo => repo.AddPlaceAsync(newPlace)).ReturnsAsync(newPlace);
             //Act
-            var result =_placesService.AddPlace(newPlace);
+            var result = await _placesService.AddPlaceAsync(newPlace);
             //Assert
-            _mockRepository.Verify(repo => repo.AddPlace(newPlace), Times.Once);
+            _mockRepository.Verify(repo => repo.AddPlaceAsync(newPlace), Times.Once);
             Assert.Same(newPlace, result);
 
         }
 
         [Fact]
-        public void DeletePlace_ReturnsTrue_IfDeleted()
+        public async Task DeletePlace_ReturnsTrue_IfDeleted()
         {
             //Arrange
-            _mockRepository.Setup(re => re.DeletePlace(1)).Returns(true);
+            _mockRepository.Setup(re => re.DeletePlaceAsync(1)).ReturnsAsync(true);
 
             //Act
-            var result = _placesService.DeletePlace(1);
+            var result = await _placesService.DeletePlaceAsync(1);
 
             //Assert
-            _mockRepository.Verify(repo => repo.DeletePlace(1), Times.Once);
+            _mockRepository.Verify(repo => repo.DeletePlaceAsync(1), Times.Once);
             Assert.True(result);
         }
 
         [Fact]
-        public void DeletePlace_ReturnsFalse_IfNotExists()
+        public async Task DeletePlace_ReturnsFalse_IfNotExists()
         {
             //Arrange
-            _mockRepository.Setup(re => re.DeletePlace(9)).Returns(false);
+            _mockRepository.Setup(re => re.DeletePlaceAsync(9)).ReturnsAsync(false);
             //Act
-            var result = _placesService.DeletePlace(9);
+            var result = await _placesService.DeletePlaceAsync(9);
             //Assert
-            _mockRepository.Verify(repo => repo.DeletePlace(9), Times.Once);
+            _mockRepository.Verify(repo => repo.DeletePlaceAsync(9), Times.Once);
             Assert.False(result);
         }
     }
