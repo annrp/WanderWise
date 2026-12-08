@@ -1,151 +1,177 @@
 # WanderWise
 
-A travel discovery application built with **C#, ASP.NET Core Web API and .NET**. WanderWise is a learning and portfolio project focused on building RESTful APIs, applying clean architecture principles, and exploring modern backend development practices.
-
-## Project Overview
-
-WanderWise aims to help users discover and explore interesting places to visit.
-
-The project is being developed incrementally, starting with a backend API for managing travel destinations.
+WanderWise is a travel discovery REST API built with **C#, ASP.NET Core Web API, Entity Framework Core, and PostgreSQL**. It is a learning and portfolio project focused on backend development, layered architecture, asynchronous programming, persistence, and automated testing.
 
 ## Current Features
 
 - Retrieve all places.
 - Retrieve a place by its ID.
-- Create a new place.
-- Delete an existing place.
-- Input validation using Data Annotations.
-- Dependency Injection for service and repository layers.
-- Separation of concerns using interfaces and implementations.
-- Appropriate HTTP status codes and RESTful API responses.
+- Create a place.
+- Delete a place.
+- Validate create requests using Data Annotations.
+- Return appropriate HTTP status codes, including 200, 201, 204, 400, and 404.
+- Separate controller, service, and repository responsibilities.
+- Use asynchronous repository and service methods.
+- Persist application data in PostgreSQL through Entity Framework Core.
+- Manage database schema changes with EF Core migrations.
+- Unit test the service layer with xUnit and Moq.
 
 ## Tech Stack
 
 - **Language:** C#
-- **Framework:** ASP.NET Core Web API
-- **API Documentation:** Swagger / OpenAPI
+- **Framework:** ASP.NET Core Web API (.NET 10)
+- **ORM:** Entity Framework Core
+- **Database:** PostgreSQL
+- **Database provider:** Npgsql
+- **Local database environment:** Docker Compose
+- **API documentation:** Swagger / OpenAPI
+- **Testing:** xUnit and Moq
 - **Architecture:** Controller-Service-Repository pattern
-- **Dependency Management:** Built-in ASP.NET Core Dependency Injection
-- **Data Storage:** In-memory repository
+- **Dependency injection:** Built-in ASP.NET Core Dependency Injection
 
 ## Architecture
 
-The application follows a layered architecture to promote maintainability, testability and loose coupling.
+The API uses a layered architecture:
 
 ```text
-             HTTP Requests
-                   |
-                   v
-          +------------------+
-          | PlacesController |
-          +------------------+
-                   |
-                   v
-          +------------------+
-          |  IPlaceService   |
-          +------------------+
-                   |
-                   v
-          +------------------+
-          |  PlacesService   |
-          +------------------+
-                   |
-                   v
-          +------------------+
-          | IPlaceRepository |
-          +------------------+
-                   |
-                   v
-          +------------------------+
-          | InMemoryPlaceRepository|
-          +------------------------+
-                   |
-                   v
-             In-Memory Data
+HTTP Request
+    |
+    v
+PlacesController
+    |
+    v
+IPlaceService
+    |
+    v
+PlacesService
+    |
+    v
+IPlaceRepository
+    |
+    +-------------------------+
+    |                         |
+    v                         v
+PlaceRepository        InMemoryRepository
+    |                         |
+    v                         v
+ApplicationDbContext    In-memory List<Place>
+    |
+    v
+PostgreSQL
 ```
+
+The application registers `PlaceRepository` as the active repository. `InMemoryRepository` is retained as an alternative implementation of the same repository contract.
 
 ### Layer Responsibilities
 
-**Controllers**
-- Handle incoming HTTP requests.
-- Delegate business operations to services.
-- Return appropriate HTTP responses.
-
-**Services**
-- Handle business logic.
-- Coordinate operations between controllers and repositories.
-- Depend on repository interfaces rather than concrete implementations.
-
-**Repositories**
-- Handle data access operations.
-- Currently use in-memory storage.
-- Can be replaced with a database-backed implementation without requiring changes to the service layer.
-
-**DTOs**
-- Define the data accepted by API endpoints.
-- Separate external API contracts from internal domain models.
-- Apply request validation using Data Annotations.
-
-**Interfaces**
-- Define contracts for services and repositories.
-- Support loose coupling and dependency inversion.
+- **Controllers:** Handle HTTP requests, map request DTOs to models, and return HTTP responses.
+- **Services:** Coordinate application operations and contain business logic.
+- **Repositories:** Abstract data access behind `IPlaceRepository`.
+- **Data:** Contains `ApplicationDbContext`, which configures EF Core access to the database.
+- **DTOs:** Define API request contracts and validation rules.
+- **Models:** Represent application entities.
+- **Interfaces:** Define service and repository contracts so implementations can be substituted without changing their consumers.
 
 ## Project Structure
 
 ```text
 WanderWise/
-├── Controllers/
-│   └── PlacesController.cs
-├── DTO/
-│   └── CreatePlaceRequest.cs
-├── Interfaces/
-│   ├── IPlaceRepository.cs
-│   └── IPlaceService.cs
-├── Models/
-│   └── Place.cs
-├── Repositories/
-│   └── InMemoryPlaceRepository.cs
-├── Services/
-│   └── PlacesService.cs
-├── Program.cs
-└── appsettings.json
+├── WanderWise/
+│   ├── Controllers/
+│   │   └── PlacesController.cs
+│   ├── Data/
+│   │   └── ApplicationDbContext.cs
+│   ├── DTO/
+│   │   └── CreatePlaceRequest.cs
+│   ├── Interfaces/
+│   │   ├── IPlaceRepository.cs
+│   │   └── IPlaceService.cs
+│   ├── Migrations/
+│   ├── Models/
+│   │   └── Place.cs
+│   ├── Repositories/
+│   │   ├── InMemoryRepository.cs
+│   │   └── PlaceRepository.cs
+│   ├── Services/
+│   │   └── PlacesService.cs
+│   ├── Program.cs
+│   └── appsettings.json
+├── WanderWise.Tests/
+│   └── Services/
+│       └── PlacesServiceTests.cs
+├── docker-compose.yml
+├── .gitignore
+├── WanderWise.slnx
+└── README.md
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-- .NET SDK compatible with the project's target framework.
-- Visual Studio or Visual Studio Code.
-- Git.
+- .NET 10 SDK
+- Docker Desktop with Docker Compose
+- Git
 
-### Installation
-
-1. Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/annrp/WanderWise.git
+cd WanderWise
 ```
 
-2. Navigate to the API project directory (the directory containing the `.csproj` file):
+### 2. Configure the PostgreSQL password
+
+The root `.env` file is used by Docker Compose and must not be committed. Create it in the repository root:
+
+```text
+POSTGRES_PASSWORD=your_local_development_password
+```
+
+Keep the password private. Ensure `.env` is listed in `.gitignore`.
+
+### 3. Start PostgreSQL
+
+From the repository root, run:
 
 ```bash
-cd WanderWise/WanderWise
+docker compose up -d
 ```
 
-3. Restore dependencies:
+This starts PostgreSQL in a Docker container and persists database files in a named Docker volume.
+
+### 4. Configure the API connection string
+
+Configure the `ConnectionStrings:DefaultConnection` setting for the API project with the PostgreSQL host, port, database name, username, and the same password used by Docker Compose.
+
+For local development, use .NET User Secrets rather than committing a database password:
 
 ```bash
-dotnet restore
+dotnet user-secrets init --project WanderWise
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=wanderwise;Username=wanderwise;Password=your_local_development_password" --project WanderWise
 ```
 
-4. Run the application:
+### 5. Apply database migrations
+
+From the repository root:
 
 ```bash
-dotnet run
+dotnet ef database update --project WanderWise --startup-project WanderWise
 ```
 
-5. Open the Swagger URL displayed in the application console to explore and test the API.
+If the EF Core CLI is not installed:
+
+```bash
+dotnet tool install --global dotnet-ef --version 10.0.0
+```
+
+### 6. Run the API
+
+```bash
+dotnet run --project WanderWise
+```
+
+Open the Swagger URL printed in the console to explore and test the endpoints.
 
 ## API Endpoints
 
@@ -155,7 +181,7 @@ Base route: `/api/Places`
 |---|---|---|
 | GET | `/api/Places` | Retrieve all places |
 | GET | `/api/Places/{id}` | Retrieve a place by ID |
-| POST | `/api/Places` | Create a new place |
+| POST | `/api/Places` | Create a place |
 | DELETE | `/api/Places/{id}` | Delete a place |
 
 ### Example: Create a Place
@@ -173,51 +199,54 @@ Request body:
 }
 ```
 
-Successful response: `201 Created`
-
-The response includes the newly created place and its generated ID.
+A successful request returns `201 Created`, including the created place and its generated ID.
 
 ### HTTP Response Codes
 
 | Status Code | Description |
 |---|---|
 | 200 OK | Request completed successfully |
-| 201 Created | Resource successfully created |
-| 204 No Content | Resource successfully deleted |
+| 201 Created | Resource created successfully |
+| 204 No Content | Resource deleted successfully |
 | 400 Bad Request | Request validation failed |
 | 404 Not Found | Requested resource does not exist |
 
+## Running Tests
+
+Run the test suite from the repository root:
+
+```bash
+dotnet test
+```
+
+The current unit tests use **xUnit** and **Moq** to test `PlacesService` independently from the data store by mocking `IPlaceRepository`.
+
 ## Key Concepts Practised
 
-- Object-Oriented Programming in C#.
-- Interfaces and abstraction.
-- Dependency Injection and constructor injection.
-- SOLID principles, particularly Dependency Inversion.
-- Repository and Service patterns.
-- REST API design.
+- C# and object-oriented programming.
+- Interfaces, abstraction, and dependency inversion.
+- Dependency injection and constructor injection.
+- Separation of concerns and layered architecture.
+- Repository and service patterns.
+- REST API design, routing, and HTTP status codes.
 - DTOs and request validation.
-- HTTP methods and status codes.
-- ASP.NET Core routing and model binding.
-- Added unit tests using xUnit and Moq
+- Asynchronous programming with `Task`, `async`, and `await`.
+- Entity Framework Core and PostgreSQL persistence.
+- Database migrations.
+- Unit testing with xUnit and Moq.
+- Docker Compose for local database development.
 
 ## Roadmap
 
 Planned improvements include:
 
-- [ ] Implement PUT and PATCH endpoints.
-- [ ] Introduce asynchronous programming with async/await.
-- [ ] Integrate a relational database using Entity Framework Core.
-- [ ] Implement structured logging and exception handling.
+- [ ] Add update endpoints (PUT/PATCH).
+- [ ] Add integration tests against PostgreSQL.
+- [ ] Improve structured logging and exception handling.
 - [ ] Add authentication and authorization.
-- [ ] Introduce Docker and CI/CD pipelines.
-- [ ] Explore AWS deployment and cloud services.
+- [ ] Add CI/CD automation.
+- [ ] Explore AWS deployment.
 
 ## Project Status
 
-**Currently in development.**
-
-WanderWise is an ongoing project to strengthen backend engineering skills through practical implementation, testing and continuous improvement.
-
----
-
-*Note: The current repository uses in-memory storage. Data is not persisted when the application stops.*
+**In development.** WanderWise is being developed incrementally as a practical backend engineering portfolio project.
